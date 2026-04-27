@@ -40,6 +40,7 @@ export interface DraftOffer {
   productId?: string;
   productName?: string;
   productImageUri?: string;
+  product?: import('./product').Product;   // full product ref for display
   title?: string;
   category?: string;
   originalPrice?: number;
@@ -47,4 +48,5 @@ export interface DraftOffer {
   description?: string;
   validFrom?: string;
   validUntil?: string;
+  validityDays?: number;
 }

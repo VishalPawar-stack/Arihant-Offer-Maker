@@ -366,9 +366,11 @@ export const MOCK_TEMPLATES: MessageTemplate[] = [
 // Dashboard stats mock data
 // ---------------------------------------------------------------------------
 export const MOCK_DASHBOARD_STATS = {
-  dailyActiveOffers: 18,
-  dailyActiveOffersGrowth: '+12%',
-  newCustomers: 142,
-  monthlyHighlight: '24% Increase in Silk Saree Offers',
-  monthlyHighlightSub: 'Wedding season promotions are driving higher engagement this month.',
+  offersSentThisMonth: 18,
+  monthlyGrowth: 12,
+  averageOpenRate: 68,
+  activeOffers: 3,
+  customersReached: 1842,
+  scheduledOffers: 2,
+  draftOffers: 1,
 };

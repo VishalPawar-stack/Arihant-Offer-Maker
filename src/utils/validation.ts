@@ -1,27 +1,29 @@
 import { z } from 'zod';
 
 // ---------------------------------------------------------------------------
-// Offer creation form schema (mirrors create_offer/code.html fields)
+// Offer creation form schema (text inputs coerced to numbers)
 // ---------------------------------------------------------------------------
 export const createOfferSchema = z
   .object({
     title: z.string().min(3, 'Offer title must be at least 3 characters'),
-    category: z.string().min(1, 'Please select a category'),
-    productName: z.string().min(2, 'Product name is required'),
-    originalPrice: z
-      .number({ invalid_type_error: 'Enter a valid original price' })
-      .positive('Original price must be greater than 0'),
-    offerPrice: z
-      .number({ invalid_type_error: 'Enter a valid offer price' })
-      .positive('Offer price must be greater than 0'),
     description: z.string().max(500, 'Description must be under 500 characters').optional(),
-    validFrom: z.string().min(1, 'Start date is required'),
-    validUntil: z.string().min(1, 'End date is required'),
+    originalPrice: z
+      .string()
+      .min(1, 'Original price is required')
+      .refine((v) => !isNaN(Number(v)) && Number(v) > 0, 'Enter a valid original price'),
+    offerPrice: z
+      .string()
+      .min(1, 'Offer price is required')
+      .refine((v) => !isNaN(Number(v)) && Number(v) > 0, 'Enter a valid offer price'),
+    validityDays: z
+      .string()
+      .optional()
+      .refine((v) => !v || (!isNaN(Number(v)) && Number(v) > 0), 'Enter valid number of days'),
   })
-  .refine((data) => data.offerPrice < data.originalPrice, {
-    message: 'Offer price must be lower than original price',
-    path: ['offerPrice'],
-  });
+  .refine(
+    (data) => Number(data.offerPrice) < Number(data.originalPrice),
+    { message: 'Offer price must be lower than original price', path: ['offerPrice'] },
+  );
 
 export type CreateOfferFormData = z.infer<typeof createOfferSchema>;
 

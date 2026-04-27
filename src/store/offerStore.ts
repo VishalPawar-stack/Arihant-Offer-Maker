@@ -1,12 +1,13 @@
 import { create } from 'zustand';
 import type { DraftOffer, OfferType } from '../types';
+import type { Product } from '../types/product';
 import { calcDiscountPercent } from '../utils/discount';
 
 interface OfferCreationState {
   draft: DraftOffer;
   // Step actions
   setOfferType: (type: OfferType) => void;
-  setProduct: (productId: string, productName: string, imageUri?: string) => void;
+  setProduct: (product: Product) => void;
   setFormFields: (fields: Partial<DraftOffer>) => void;
   resetDraft: () => void;
   // Computed getter
@@ -21,9 +22,16 @@ export const useOfferStore = create<OfferCreationState>((set, get) => ({
   setOfferType: (type) =>
     set((state) => ({ draft: { ...state.draft, offerType: type } })),
 
-  setProduct: (productId, productName, imageUri) =>
+  setProduct: (product) =>
     set((state) => ({
-      draft: { ...state.draft, productId, productName, productImageUri: imageUri },
+      draft: {
+        ...state.draft,
+        product,
+        productId: product.id,
+        productName: product.name,
+        productImageUri: product.imageUri,
+        category: product.category,
+      },
     })),
 
   setFormFields: (fields) =>
