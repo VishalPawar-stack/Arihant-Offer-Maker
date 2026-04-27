@@ -1,4 +1,7 @@
 import { create } from 'zustand';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const ONBOARDING_KEY = 'arihant_onboarding_done';
 
 interface AuthUser {
   mobile: string;
@@ -11,10 +14,13 @@ interface AuthState {
   isAuthenticated: boolean;
   user: AuthUser | null;
   isLoading: boolean;
+  onboardingCompleted: boolean;
   // Actions
   login: (mobile: string) => Promise<void>;
   verifyOtp: (otp: string) => Promise<boolean>;
   logout: () => void;
+  completeOnboarding: () => Promise<void>;
+  loadOnboardingState: () => Promise<void>;
 }
 
 // TODO: Replace mock auth with real OTP service (Firebase Auth / custom backend)
@@ -22,6 +28,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   isAuthenticated: false,
   user: null,
   isLoading: false,
+  onboardingCompleted: false,
 
   login: async (mobile: string) => {
     set({ isLoading: true });
@@ -54,5 +61,23 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   logout: () => {
     set({ isAuthenticated: false, user: null });
+  },
+
+  loadOnboardingState: async () => {
+    try {
+      const val = await AsyncStorage.getItem(ONBOARDING_KEY);
+      set({ onboardingCompleted: val === 'true' });
+    } catch {
+      set({ onboardingCompleted: false });
+    }
+  },
+
+  completeOnboarding: async () => {
+    try {
+      await AsyncStorage.setItem(ONBOARDING_KEY, 'true');
+    } catch {
+      // ignore storage errors
+    }
+    set({ onboardingCompleted: true });
   },
 }));

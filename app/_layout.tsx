@@ -25,20 +25,32 @@ export default function RootLayout() {
   });
 
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const onboardingCompleted = useAuthStore((s) => s.onboardingCompleted);
+  const loadOnboardingState = useAuthStore((s) => s.loadOnboardingState);
   const segments = useSegments();
   const router = useRouter();
 
-  // Auth guard
+  // Load persisted onboarding flag on mount
+  useEffect(() => {
+    loadOnboardingState();
+  }, []);
+
+  // Auth + onboarding guard
   useEffect(() => {
     if (!fontsLoaded && !fontError) return;
 
     const inAuthGroup = segments[0] === '(tabs)' || segments[0] === 'create-offer';
-    if (!isAuthenticated && inAuthGroup) {
+    const inOnboarding = segments[0] === 'onboarding';
+    const inLogin = segments[0] === 'login';
+
+    if (!onboardingCompleted && !inOnboarding) {
+      router.replace('/onboarding');
+    } else if (onboardingCompleted && !isAuthenticated && inAuthGroup) {
       router.replace('/login');
-    } else if (isAuthenticated && segments[0] === 'login') {
+    } else if (onboardingCompleted && isAuthenticated && (inLogin || inOnboarding)) {
       router.replace('/(tabs)');
     }
-  }, [isAuthenticated, segments, fontsLoaded]);
+  }, [isAuthenticated, onboardingCompleted, segments, fontsLoaded]);
 
   useEffect(() => {
     if (fontsLoaded || fontError) {
@@ -52,6 +64,7 @@ export default function RootLayout() {
     <>
       <StatusBar style="dark" backgroundColor={Colors.surfaceContainerLowest} />
       <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="onboarding" />
         <Stack.Screen name="login" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="create-offer" />
